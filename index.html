@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beauty Booking Platform MVP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #8a2be2;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-link.active {
+            background-color: #8a2be2;
+            color: white;
+        }
+
+        .nav-link:hover:not(.active) {
+            background-color: #f0e6ff;
+        }
+
+        /* Main Content Area */
+        .content-area {
+            min-height: calc(100vh - 200px);
+            padding: 30px 0;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Common Card Styles */
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: #8a2be2;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: #8a2be2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #7a1bd1;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(138, 43, 226, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        /* Form Elements */
+        input, select, textarea {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        /* Status Indicators */
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status.active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status.pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #333;
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .grid-4 { grid-template-columns: repeat(3, 1fr); }
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+            .nav-links { flex-wrap: wrap; justify-content: center; }
+        }
+
+        /* Support Button */
+        .support-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #8a2be2;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 99;
+        }
+
+        .support-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid #8a2be2;
+            color: #8a2be2;
+        }
+    </style>
+</head>
+<body>
+    <!-- Support Button -->
+    <div class="support-btn" id="supportBtn">
+        <i class="fas fa-headset fa-lg"></i>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container nav-container">
+            <a href="#" class="logo" onclick="switchView('home')">
+                <i class="fas fa-spa"></i>
+                BeautyBook
+            </a>
+            <div class="nav-links">
+                <div class="nav-link active" onclick="switchView('home')">Customer View</div>
+                <div class="nav-link" onclick="switchView('stylist')">Stylist Dashboard</div>
+                <div class="nav-link" onclick="switchView('admin')">Admin Dashboard</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container content-area">
+        <!-- Customer View -->
+        <div id="home" class="view active">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-search-location"></i> Find Beauty Services in Your City</h2>
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <select style="flex: 1;">
+                        <option>Select City</option>
+                        <option>New York</option>
+                        <option>Los Angeles</option>
+                        <option>Chicago</option>
+                        <option>Miami</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="switchView('services')">Search</button>
+                </div>
+                
+                <h3 style="margin-bottom: 15px;">Popular Services</h3>
+                <div class="grid-4">
+                    <div class="card" style="text-align: center; cursor: pointer;" onclick="switchView('services')">
+                        <i class="fas fa-cut fa-2x" style="color: #8a2be2; margin-bottom: 10px;"></i>
+                        <h4>Haircut</h4>
+                        <p>From $40</p>
+                    </div>
+                    <div class="card" style="text-align: center; cursor: pointer;" onclick="switchView('services')">
+                        <i class="fas fa-palette fa-2x" style="color: #8a2be2; margin-bottom: 10px;"></i>
+                        <h4>Hair Color</h4>
+                        <p>From $80</p>
+                    </div>
+                    <div class="card" style="text-align: center; cursor: pointer;" onclick="switchView('services')">
+                        <i class="fas fa-spa fa-2x" style="color: #8a2be2; margin-bottom: 10px;"></i>
+                        <h4>Facial</h4>
+                        <p>From $60</p>
+                    </div>
+                    <div class="card" style="text-align: center; cursor: pointer;" onclick="switchView('services')">
+                        <i class="fas fa-heart fa-2x" style="color: #8a2be2; margin-bottom: 10px;"></i>
+                        <h4>Bridal Makeup</h4>
+                        <p>From $150</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-star"></i> How It Works</h2>
+                <div class="grid-3">
+                    <div style="text-align: center;">
+                        <div style="background-color: #f0e6ff; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                            <i class="fas fa-map-marker-alt fa-lg" style="color: #8a2be2;"></i>
+                        </div>
+                        <h4>1. Select City</h4>
+                        <p>Choose your city to see available stylists</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="background-color: #f0e6ff; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                            <i class="fas fa-calendar-alt fa-lg" style="color: #8a2be2;"></i>
+                        </div>
+                        <h4>2. Book & Pay</h4>
+                        <p>Pick a time and pay securely online</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="background-color: #f0e6ff; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                            <i class="fas fa-user-check fa-lg" style="color: #8a2be2;"></i>
+                        </div>
+                        <h4>3. Get Service</h4>
+                        <p>Your assigned stylist or assistant will serve you</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Services View -->
+        <div id="services" class="view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="card-title"><i class="fas fa-users"></i> Stylists in New York</h2>
+                <button class="btn btn-secondary" onclick="switchView('home')"><i class="fas fa-arrow-left"></i> Back</button>
+            </div>
+            
+            <div class="card">
+                <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                    <select style="flex: 1;">
+                        <option>All Services</option>
+                        <option>Haircut</option>
+                        <option>Hair Color</option>
+                        <option>Facial</option>
+                        <option>Bridal Makeup</option>
+                    </select>
+                    <select style="flex: 1;">
+                        <option>Price Range</option>
+                        <option>$0 - $50</option>
+                        <option>$50 - $100</option>
+                        <option>$100+</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid-3">
+                <div class="card" style="cursor: pointer;" onclick="selectStylist('Jane Doe')">
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <div style="width: 60px; height: 60px; background-color: #e0e0e0; border-radius: 50%; margin-right: 15px;"></div>
+                        <div>
+                            <h3>Jane Doe</h3>
+                            <div style="display: flex; align-items: center;">
+                                <i class="fas fa-star" style="color: #ffc107;"></i>
+                                <span style="margin-left: 5px;">4.9 (24 reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Haircut</span>
+                            <span><strong>$50</strong> • 45min</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Hair Color</span>
+                            <span><strong>$120</strong> • 2hr</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%;">View Profile & Book</button>
+                </div>
+                
+                <div class="card" style="cursor: pointer;" onclick="selectStylist('Mike Johnson')">
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <div style="width: 60px; height: 60px; background-color: #e0e0e0; border-radius: 50%; margin-right: 15px;"></div>
+                        <div>
+                            <h3>Mike Johnson</h3>
+                            <div style="display: flex; align-items: center;">
+                                <i class="fas fa-star" style="color: #ffc107;"></i>
+                                <span style="margin-left: 5px;">4.7 (18 reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Facial</span>
+                            <span><strong>$80</strong> • 1hr</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Bridal Makeup</span>
+                            <span><strong>$250</strong> • 3hr</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%;">View Profile & Book</button>
+                </div>
+                
+                <div class="card" style="cursor: pointer;" onclick="selectStylist('Sarah Williams')">
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <div style="width: 60px; height: 60px; background-color: #e0e0e0; border-radius: 50%; margin-right: 15px;"></div>
+                        <div>
+                            <h3>Sarah Williams</h3>
+                            <div style="display: flex; align-items: center;">
+                                <i class="fas fa-star" style="color: #ffc107;"></i>
+                                <span style="margin-left: 5px;">4.8 (32 reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Haircut</span>
+                            <span><strong>$55</strong> • 45min</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Facial</span>
+                            <span><strong>$75</strong> • 1hr</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%;">View Profile & Book</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stylist Profile & Booking View -->
+        <div id="stylist-profile" class="view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="card-title"><i class="fas fa-user"></i> <span id="stylist-name">Jane Doe</span> <span style="color: #ffc107;"><i class="fas fa-star"></i> 4.9</span></h2>
+                <button class="btn btn-secondary" onclick="switchView('services')"><i class="fas fa-arrow-left"></i> Back to Stylists</button>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-concierge-bell"></i> Services Offered</h3>
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #eee;">
+                            <div>
+                                <h4>Haircut</h4>
+                                <p>Basic haircut service</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <div><strong>$50</strong></div>
+                                <div>45 minutes</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #eee;">
+                            <div>
+                                <h4>Hair Color</h4>
+                                <p>Full hair coloring service</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <div><strong>$120</strong></div>
+                                <div>2 hours</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="selectService('Haircut', 50, 45)"><i class="fas fa-calendar-plus"></i> Book Haircut</button>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-calendar-alt"></i> Select Date & Time</h3>
+                    <div style="margin-bottom: 15px;">
+                        <label>Select Date</label>
+                        <input type="date" id="booking-date" min="2024-01-15">
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <label>Available Time Slots</label>
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+                            <button class="btn btn-secondary time-slot" onclick="selectTime('9:00 AM')">9:00 AM</button>
+                            <button class="btn btn-secondary time-slot" onclick="selectTime('9:45 AM')">9:45 AM</button>
+                            <button class="btn btn-secondary time-slot" onclick="selectTime('10:30 AM')">10:30 AM</button>
+                            <button class="btn btn-secondary time-slot" onclick="selectTime('11:15 AM')">11:15 AM</button>
+                            <button class="btn btn-secondary time-slot" onclick="selectTime('2:00 PM')">2:00 PM</button>
+                            <button class="btn btn-secondary time-slot" onclick="selectTime('2:45 PM')">2:45 PM</button>
+                            <button class="btn btn-secondary time-slot" onclick="selectTime('3:30 PM')">3:30 PM</button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: 100%;" onclick="goToCheckout()">Continue to Checkout</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout View -->
+        <div id="checkout" class="view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="card-title"><i class="fas fa-shopping-cart"></i> Checkout</h2>
+                <button class="btn btn-secondary" onclick="switchView('stylist-profile')"><i class="fas fa-arrow-left"></i> Back</button>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-receipt"></i> Booking Summary</h3>
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Service:</span>
+                            <span><strong id="service-name">Haircut</strong></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Stylist:</span>
+                            <span><strong id="checkout-stylist">Jane Doe</strong></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Date:</span>
+                            <span><strong id="booking-date-display">Mon, Jan 15, 2024</strong></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Time:</span>
+                            <span><strong id="booking-time">10:30 AM - 11:15 AM</strong></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding-top: 10px; border-top: 1px solid #eee;">
+                            <span>Price:</span>
+                            <span><strong id="service-price">$50.00</strong></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-user-circle"></i> Your Details</h3>
+                    <div style="margin-bottom: 20px;">
+                        <label>Full Name</label>
+                        <input type="text" id="customer-name" placeholder="John Smith">
+                        
+                        <label>Email Address</label>
+                        <input type="email" id="customer-email" placeholder="john@example.com">
+                        
+                        <label>Phone Number</label>
+                        <input type="tel" id="customer-phone" placeholder="(555) 123-4567">
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: 100%; margin-bottom: 10px;" onclick="goToPayment()">
+                        <i class="fas fa-lock"></i> Proceed to Payment
+                    </button>
+                    
+                    <p style="font-size: 12px; color: #666; text-align: center;">
+                        By proceeding, you agree to our terms and conditions
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment View -->
+        <div id="payment" class="view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="card-title"><i class="fas fa-credit-card"></i> Secure Payment</h2>
+                <button class="btn btn-secondary" onclick="switchView('checkout')"><i class="fas fa-arrow-left"></i> Back</button>
+            </div>
+            
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h3>Total Amount</h3>
+                    <div style="font-size: 36px; font-weight: 700; color: #8a2be2;">$50.00</div>
+                </div>
+                
+                <div style="background-color: #f9f9f9; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                    <h4 style="margin-bottom: 15px;">Payment Details</h4>
+                    
+                    <!-- Mock Stripe Payment Element -->
+                    <div style="background-color: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <div style="font-weight: 600;">Credit or Debit Card</div>
+                            <div style="display: flex; gap: 10px;">
+                                <i class="fab fa-cc-visa fa-lg" style="color: #1a1f71;"></i>
+                                <i class="fab fa-cc-mastercard fa-lg" style="color: #eb001b;"></i>
+                                <i class="fab fa-cc-amex fa-lg" style="color: #2e77bc;"></i>
+                            </div>
+                        </div>
+                        
+                        <input type="text" placeholder="Card Number" style="margin-bottom: 10px;">
+                        
+                        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                            <input type="text" placeholder="MM/YY" style="flex: 1;">
+                            <input type="text" placeholder="CVC" style="flex: 1;">
+                        </div>
+                        
+                        <input type="text" placeholder="Name on Card" style="margin-bottom: 10px;">
+                        
+                        <div style="display: flex; align-items: center; gap: 10px; margin-top: 15px;">
+                            <i class="fas fa-lock fa-lg" style="color: #28a745;"></i>
+                            <span>Your payment is secure and encrypted</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-success" style="width: 100%; padding: 15px; font-size: 18px;" onclick="completeBooking()">
+                    <i class="fas fa-check-circle"></i> Pay Now
+                </button>
+                
+                <div style="text-align: center; margin-top: 20px; font-size: 12px; color: #666;">
+                    <i class="fas fa-shield-alt"></i> PCI Compliant • Powered by Stripe
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation View -->
+        <div id="confirmation" class="view">
+            <div class="card" style="max-width: 600px; margin: 0 auto; text-align: center;">
+                <div style="background-color: #d4edda; color: #155724; padding: 20px; border-radius: 12px; margin-bottom: 30px;">
+                    <i class="fas fa-check-circle fa-3x" style="margin-bottom: 15px;"></i>
+                    <h2 style="color: #155724;">Booking Confirmed!</h2>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h3 style="margin-bottom: 10px;">Booking ID: #BK20240115001</h3>
+                    
+                    <div style="text-align: left; background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Service:</span>
+                            <span><strong>Haircut</strong></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Stylist:</span>
+                            <span><strong>Jane Doe</strong></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Date:</span>
+                            <span><strong>Mon, Jan 15, 2024</strong></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Time:</span>
+                            <span><strong>10:30 AM - 11:15 AM</strong></span>
+                        </div>
+                    </div>
+                    
+                    <p style="margin-bottom: 20px;">
+                        An email confirmation has been sent to <strong id="confirm-email">customer@email.com</strong>
+                    </p>
+                </div>
+                
+                <div style="display: flex; gap: 15px; justify-content: center;">
+                    <button class="btn btn-primary" onclick="showSupportModal()">
+                        <i class="fas fa-headset"></i> Contact Support
+                    </button>
+                    <button class="btn btn-secondary" onclick="switchView('home')">
+                        <i class="fas fa-plus-circle"></i> Book Another Service
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stylist Dashboard View -->
+        <div id="stylist" class="view">
+            <h2 class="card-title"><i class="fas fa-tachometer-alt"></i> Stylist Dashboard</h2>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('stylist', 'dashboard')">Dashboard</div>
+                <div class="tab" onclick="switchTab('stylist', 'bookings')">Bookings</div>
+                <div class="tab" onclick="switchTab('stylist', 'availability')">Availability</div>
+                <div class="tab" onclick="switchTab('stylist', 'assistants')">Assistants</div>
+            </div>
+            
+            <div id="stylist-dashboard" class="tab-content">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-calendar-day"></i> Today's Bookings</h3>
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background-color: #f9f9f9; border-radius: 8px; margin-bottom: 10px;">
+                                <div>
+                                    <div><strong>10:30 AM • Haircut</strong></div>
+                                    <div>John Smith</div>
+                                </div>
+                                <div>
+                                    <span class="status pending">Needs Assistant</span>
+                                    <button class="btn btn-primary btn-sm" onclick="showAssignmentModal()" style="margin-left: 10px;">Assign</button>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background-color: #f9f9f9; border-radius: 8px;">
+                                <div>
+                                    <div><strong>2:00 PM • Hair Color</strong></div>
+                                    <div>Emma Wilson</div>
+                                </div>
+                                <div>
+                                    <span class="status active">Assistant Assigned</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-calendar-week"></i> Weekly Availability</h3>
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee;">
+                                <span>Monday</span>
+                                <span><strong>9:00 AM - 5:00 PM</strong> <i class="fas fa-check" style="color: #28a745; margin-left: 5px;"></i></span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee;">
+                                <span>Tuesday</span>
+                                <span><strong>9:00 AM - 5:00 PM</strong> <i class="fas fa-check" style="color: #28a745; margin-left: 5px;"></i></span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee;">
+                                <span>Wednesday</span>
+                                <span><strong>OFF</strong> <i class="fas fa-times" style="color: #dc3545; margin-left: 5px;"></i></span>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" style="width: 100%;">Edit Availability</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="stylist-bookings" class="tab-content" style="display: none;">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-list"></i> All Bookings</h3>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background-color: #f0f0f0;">
+                                    <th style="padding: 12px; text-align: left;">Booking ID</th>
+                                    <th style="padding: 12px; text-align: left;">Date & Time</th>
+                                    <th style="padding: 12px; text-align: left;">Service</th>
+                                    <th style="padding: 12px; text-align: left;">Customer</th>
+                                    <th style="padding: 12px; text-align: left;">Assistant</th>
+                                    <th style="padding: 12px; text-align: left;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 12px;">#BK001</td>
+                                    <td style="padding: 12px;">Jan 15, 10:30 AM</td>
+                                    <td style="padding: 12px;">Haircut</td>
+                                    <td style="padding: 12px;">John Smith</td>
+                                    <td style="padding: 12px;">Not Assigned</td>
+                                    <td style="padding: 12px;"><span class="status pending">Pending</span></td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 12px;">#BK002</td>
+                                    <td style="padding: 12px;">Jan 14, 2:00 PM</td>
+                                    <td style="padding: 12px;">Hair Color</td>
+                                    <td style="padding: 12px;">Emma Wilson</td>
+                                    <td style="padding: 12px;">Mike (Assistant)</td>
+                                    <td style="padding: 12px;"><span class="status active">Confirmed</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard View -->
+        <div id="admin" class="view">
+            <h2 class="card-title"><i class="fas fa-cogs"></i> Admin Dashboard</h2>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('admin', 'overview')">Overview</div>
+                <div class="tab" onclick="switchTab('admin', 'stylists')">Stylists</div>
+                <div class="tab" onclick="switchTab('admin', 'services')">Services</div>
+                <div class="tab" onclick="switchTab('admin', 'bookings')">Bookings</div>
+                <div class="tab" onclick="switchTab('admin', 'support')">Support</div>
+            </div>
+            
+            <div id="admin-overview" class="tab-content">
+                <div class="grid-4">
+                    <div class="card" style="text-align: center;">
+                        <h3>Today's Bookings</h3>
+                        <div style="font-size: 36px; font-weight: 700; color: #8a2be2;">12</div>
+                        <p>$850 revenue</p>
+                    </div>
+                    
+                    <div class="card" style="text-align: center;">
+                        <h3>This Week</h3>
+                        <div style="font-size: 36px; font-weight: 700; color: #8a2be2;">85</div>
+                        <p>$6,250 revenue</p>
+                    </div>
+                    
+                    <div class="card" style="text-align: center;">
+                        <h3>Active Stylists</h3>
+                        <div style="font-size: 36px; font-weight: 700; color: #8a2be2;">24</div>
+                        <p>in 8 cities</p>
+                    </div>
+                    
+                    <div class="card" style="text-align: center;">
+                        <h3>Support Requests</h3>
+                        <div style="font-size: 36px; font-weight: 700; color: #8a2be2;">3</div>
+                        <p>needing attention</p>
+                    </div>
+                </div>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-history"></i> Recent Bookings</h3>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee;">
+                                <span>#BK001 • Haircut • $50</span>
+                                <span>Today</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee;">
+                                <span>#BK002 • Facial • $80</span>
+                                <span>Today</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee;">
+                                <span>#BK003 • Hair Color • $120</span>
+                                <span>Yesterday</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" style="width: 100%; margin-top: 15px;">View All Bookings</button>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-question-circle"></i> Support Requests</h3>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee;">
+                                <div>
+                                    <div><strong>Refund request</strong></div>
+                                    <div>John Smith - Booking #BK012</div>
+                                </div>
+                                <button class="btn btn-primary btn-sm">Handle</button>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee;">
+                                <div>
+                                    <div><strong>Cancel booking</strong></div>
+                                    <div>Emma Wilson - Booking #BK015</div>
+                                </div>
+                                <button class="btn btn-primary btn-sm">Handle</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="admin-stylists" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 class="card-title"><i class="fas fa-users"></i> Manage Stylists</h3>
+                        <button class="btn btn-primary"><i class="fas fa-plus"></i> Add New Stylist</button>
+                    </div>
+                    
+                    <div class="grid-3">
+                        <div class="card">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="width: 50px; height: 50px; background-color: #e0e0e0; border-radius: 50%; margin-right: 15px;"></div>
+                                <div>
+                                    <h4>Jane Doe</h4>
+                                    <div style="display: flex; align-items: center;">
+                                        <i class="fas fa-star" style="color: #ffc107; font-size: 12px;"></i>
+                                        <span style="margin-left: 5px; font-size: 14px;">4.9 • New York</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div>Services: 4</div>
+                                <div>Status: <span class="status active">Active</span></div>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn btn-secondary" style="flex: 1;">Edit</button>
+                                <button class="btn btn-secondary" style="flex: 1;">View Bookings</button>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="width: 50px; height: 50px; background-color: #e0e0e0; border-radius: 50%; margin-right: 15px;"></div>
+                                <div>
+                                    <h4>Mike Johnson</h4>
+                                    <div style="display: flex; align-items: center;">
+                                        <i class="fas fa-star" style="color: #ffc107; font-size: 12px;"></i>
+                                        <span style="margin-left: 5px; font-size: 14px;">4.7 • Los Angeles</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div>Services: 3</div>
+                                <div>Status: <span class="status active">Active</span></div>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn btn-secondary" style="flex: 1;">Edit</button>
+                                <button class="btn btn-secondary" style="flex: 1;">View Bookings</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="admin-services" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 class="card-title"><i class="fas fa-concierge-bell"></i> Global Service Templates</h3>
+                        <button class="btn btn-primary"><i class="fas fa-plus"></i> Add New Template</button>
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <h4 style="margin-bottom: 15px;">Hair Services</h4>
+                        <div class="card" style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <h5>Haircut</h5>
+                                    <p>Basic haircut service</p>
+                                    <div style="font-size: 14px; color: #666;">Used by: 12 stylists</div>
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn btn-secondary">Edit</button>
+                                    <button class="btn btn-primary">Assign to Stylist</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h4 style="margin-bottom: 15px;">Makeup Services</h4>
+                        <div class="card">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <h5>Bridal Makeup</h5>
+                                    <p>Complete bridal makeup package</p>
+                                    <div style="font-size: 14px; color: #666;">Used by: 8 stylists</div>
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn btn-secondary">Edit</button>
+                                    <button class="btn btn-primary">Assign to Stylist</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support Modal -->
+    <div id="supportModal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="card-title"><i class="fas fa-headset"></i> Support</h2>
+                <button onclick="closeSupportModal()" style="background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+            </div>
+            
+            <p style="margin-bottom: 20px;">Need help with your booking? Choose an option below:</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <button class="btn btn-secondary" style="justify-content: flex-start;">
+                    <i class="fas fa-calendar-times"></i> Request Cancellation
+                </button>
+                <button class="btn btn-secondary" style="justify-content: flex-start;">
+                    <i class="fas fa-money-bill-wave"></i> Request Refund
+                </button>
+                <button class="btn btn-secondary" style="justify-content: flex-start;">
+                    <i class="fas fa-question-circle"></i> Ask a Question
+                </button>
+            </div>
+            
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; text-align: center;">
+                <p>Or email us directly:</p>
+                <p style="font-weight: 600; color: #8a2be2;">support@beautybook.com</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assignment Modal -->
+    <div id="assignmentModal" class="modal">
+        <div class="modal-content">
+            <h2 class="card-title"><i class="fas fa-user-friends"></i> Assign Assistant to Booking</h2>
+            
+            <div style="margin-bottom: 20px;">
+                <p><strong>Booking:</strong> Haircut for John Smith (10:30 AM)</p>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <h4 style="margin-bottom: 10px;">Select Assistant:</h4>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <label style="display: flex; align-items: center; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="radio" name="assistant" checked style="margin-right: 10px;">
+                        <div>
+                            <div><strong>Myself (Jane Doe)</strong></div>
+                        </div>
+                    </label>
+                    
+                    <label style="display: flex; align-items: center; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="radio" name="assistant" style="margin-right: 10px;">
+                        <div>
+                            <div><strong>Assistant 1 (Mike)</strong></div>
+                            <div style="font-size: 14px; color: #666;">mike@example.com • (555) 123-4567</div>
+                        </div>
+                    </label>
+                    
+                    <label style="display: flex; align-items: center; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="radio" name="assistant" style="margin-right: 10px;">
+                        <div>
+                            <div><strong>Assistant 2 (Sarah)</strong></div>
+                            <div style="font-size: 14px; color: #666;">sarah@example.com • (555) 987-6543</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="assignAssistant()">
+                    <i class="fas fa-bell"></i> Assign & Notify
+                </button>
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeAssignmentModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Beauty Booking Platform MVP • Managed Marketplace Model</p>
+            <p style="margin-top: 10px; font-size: 14px; opacity: 0.8;">
+                All payments processed through Admin Stripe Account • Stylists paid manually outside system
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Global variables to store booking information
+        let bookingData = {
+            service: 'Haircut',
+            price: 50,
+            duration: 45,
+            stylist: 'Jane Doe',
+            date: 'Mon, Jan 15, 2024',
+            time: '10:30 AM',
+            customerName: '',
+            customerEmail: '',
+            customerPhone: ''
+        };
+
+        // Navigation functions
+        function switchView(viewId) {
+            // Hide all views
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.remove('active');
+            });
+            
+            // Show selected view
+            document.getElementById(viewId).classList.add('active');
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Set appropriate nav link as active
+            if (viewId === 'home' || viewId === 'services' || viewId === 'stylist-profile' || 
+                viewId === 'checkout' || viewId === 'payment' || viewId === 'confirmation') {
+                document.querySelector('.nav-link:nth-child(1)').classList.add('active');
+            } else if (viewId === 'stylist') {
+                document.querySelector('.nav-link:nth-child(2)').classList.add('active');
+            } else if (viewId === 'admin') {
+                document.querySelector('.nav-link:nth-child(3)').classList.add('active');
+            }
+        }
+
+        function switchTab(userType, tabId) {
+            // Hide all tab content for this user type
+            document.querySelectorAll(`#${userType} .tab-content`).forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Show selected tab content
+            document.getElementById(`${userType}-${tabId}`).style.display = 'block';
+            
+            // Update active tab
+            document.querySelectorAll(`#${userType} .tab`).forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Find and activate the clicked tab
+            const tabs = document.querySelectorAll(`#${userType} .tab`);
+            for (let i = 0; i < tabs.length; i++) {
+                if (tabs[i].textContent.toLowerCase().includes(tabId)) {
+                    tabs[i].classList.add('active');
+                    break;
+                }
+            }
+        }
+
+        // Booking flow functions
+        function selectStylist(stylistName) {
+            bookingData.stylist = stylistName;
+            document.getElementById('stylist-name').textContent = stylistName;
+            switchView('stylist-profile');
+        }
+
+        function selectService(service, price, duration) {
+            bookingData.service = service;
+            bookingData.price = price;
+            bookingData.duration = duration;
+            
+            // Update the checkout display
+            document.getElementById('service-name').textContent = service;
+            document.getElementById('service-price').textContent = `$${price}.00`;
+            document.getElementById('checkout-stylist').textContent = bookingData.stylist;
+        }
+
+        function selectTime(time) {
+            bookingData.time = time;
+            
+            // Remove active class from all time slots
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('btn-primary');
+                slot.classList.add('btn-secondary');
+            });
+            
+            // Add active class to selected time slot
+            event.target.classList.remove('btn-secondary');
+            event.target.classList.add('btn-primary');
+            
+            // Calculate end time
+            const startTime = time;
+            const endTime = calculateEndTime(startTime, bookingData.duration);
+            bookingData.timeRange = `${startTime} - ${endTime}`;
+        }
+
+        function calculateEndTime(startTime, duration) {
+            // Simple time calculation for demo
+            const timeMap = {
+                '9:00 AM': '9:45 AM',
+                '9:45 AM': '10:30 AM',
+                '10:30 AM': '11:15 AM',
+                '11:15 AM': '12:00 PM',
+                '2:00 PM': '2:45 PM',
+                '2:45 PM': '3:30 PM',
+                '3:30 PM': '4:15 PM'
+            };
+            return timeMap[startTime] || '11:15 AM';
+        }
+
+        function goToCheckout() {
+            if (!bookingData.time) {
+                alert('Please select a time slot');
+                return;
+            }
+            
+            // Update checkout display
+            document.getElementById('booking-date-display').textContent = bookingData.date;
+            document.getElementById('booking-time').textContent = bookingData.timeRange || `${bookingData.time} - ${calculateEndTime(bookingData.time, bookingData.duration)}`;
+            
+            switchView('checkout');
+        }
+
+        function goToPayment() {
+            // Get customer details
+            bookingData.customerName = document.getElementById('customer-name').value;
+            bookingData.customerEmail = document.getElementById('customer-email').value;
+            bookingData.customerPhone = document.getElementById('customer-phone').value;
+            
+            if (!bookingData.customerName || !bookingData.customerEmail || !bookingData.customerPhone) {
+                alert('Please fill in all your details');
+                return;
+            }
+            
+            // Update confirmation email display
+            document.getElementById('confirm-email').textContent = bookingData.customerEmail;
+            
+            switchView('payment');
+        }
+
+        function completeBooking() {
+            // In a real app, this would process payment via Stripe
+            // For demo, just show confirmation
+            switchView('confirmation');
+            
+            // Show success notification
+            setTimeout(() => {
+                alert('Payment processed successfully! Booking confirmed and notifications sent to customer and stylist.');
+            }, 300);
+        }
+
+        // Modal functions
+        function showSupportModal() {
+            document.getElementById('supportModal').style.display = 'flex';
+        }
+
+        function closeSupportModal() {
+            document.getElementById('supportModal').style.display = 'none';
+        }
+
+        function showAssignmentModal() {
+            document.getElementById('assignmentModal').style.display = 'flex';
+        }
+
+        function closeAssignmentModal() {
+            document.getElementById('assignmentModal').style.display = 'none';
+        }
+
+        function assignAssistant() {
+            const selectedAssistant = document.querySelector('input[name="assistant"]:checked');
+            if (selectedAssistant) {
+                const assistantText = selectedAssistant.parentElement.querySelector('strong').textContent;
+                alert(`Assistant assigned: ${assistantText}\n\nEmail and SMS notifications have been sent.`);
+                closeAssignmentModal();
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up support button
+            document.getElementById('supportBtn').addEventListener('click', showSupportModal);
+            
+            // Set today's date as default
+            const today = new Date();
+            const formattedDate = today.toISOString().split('T')[0];
+            document.getElementById('booking-date').value = formattedDate;
+            
+            // Format date for display
+            const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+            bookingData.date = today.toLocaleDateString('en-US', options);
+            
+            // Initialize first service as selected
+            selectService('Haircut', 50, 45);
+        });
+    </script>
+</body>
+</html>
